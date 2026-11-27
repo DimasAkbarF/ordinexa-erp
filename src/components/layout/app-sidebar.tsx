@@ -106,7 +106,7 @@ export function AppSidebar() {
                     <SidebarMenuItem key={item.href}>
                       {isReady ? (
                         <SidebarMenuButton asChild isActive={isActive} tooltip={item.title}>
-                          <Link href={item.href}>
+                          <Link href={item.href} prefetch={false}>
                             <IconComponent className="size-4 shrink-0" stroke={1.75} />
                             <span>{item.title}</span>
                           </Link>
