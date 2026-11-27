@@ -1,0 +1,34 @@
+# ==============================================================================
+# NEXORA ERP — PostgreSQL 16 untuk InstaBox Cloud VM (https://instabox.sh/docs)
+#
+# Cara pakai di dalam VM InstaBox:
+#   docker compose -f docker-compose.instabox.yml up -d
+#
+# Akses dari mesin lokal (port-forward aman):
+#   instabox port-forward <nama-box> 5432:5432
+#
+# Simpan snapshot VM + data DB:
+#   instabox snapshot save <nama-box> --name nexora-db-seeded
+# ==============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexora_postgres
+    restart: unless-stopped
+    shm_size: 1gb
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nexora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexora_dev_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-nexora}
+      TZ: Asia/Jakarta
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Direktori /data pada InstaBox bersifat persisten terhadap auto-pause & restart
+      - /data/nexora-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nexora} -d ${POSTGRES_DB:-nexora}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
